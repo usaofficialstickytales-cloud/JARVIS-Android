@@ -53,6 +53,7 @@ class HandsFreeService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun startClapDetector() {
+        running.set(true)
         clapThread = Thread({
             val sampleRate = 16000
             val minBytes = AudioRecord.getMinBufferSize(
@@ -128,7 +129,7 @@ class HandsFreeService : Service(), TextToSpeech.OnInitListener {
     private fun onDoubleClap() {
         updateNotification("Two claps detected — say Hey Jarvis, wake up")
         speak("Sir, I heard two claps. Please say, Hey Jarvis, wake up.")
-        main.postDelayed({ startPhraseRecognition() }, 900)
+        main.postDelayed({ startPhraseRecognition() }, 2200)
     }
 
     private fun createRecognizer() {
@@ -162,7 +163,7 @@ class HandsFreeService : Service(), TextToSpeech.OnInitListener {
                 } else {
                     handleConversation(phrase)
                 }
-                if (running.get()) main.postDelayed({ listenAgain() }, if (ttsReady) 900 else 300)
+                if (running.get()) main.postDelayed({ listenAgain() }, if (ttsReady) 1800 else 500)
             }
             override fun onPartialResults(partialResults: android.os.Bundle?) {}
             override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
