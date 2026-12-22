@@ -31,6 +31,10 @@ class MainActivity : ComponentActivity() {
     private val picker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) readBookPage(uri)
     }
+    private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        if (grants[Manifest.permission.RECORD_AUDIO] == true) startHandsFree()
+        else status.text = "Microphone permission is required for hands-free activation"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -143,7 +147,7 @@ class MainActivity : ComponentActivity() {
         val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= 33) permissions.add(Manifest.permission.POST_NOTIFICATIONS)
         val missing = permissions.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-        if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 41) else startHandsFree()
+        if (missing.isNotEmpty()) permissionLauncher.launch(missing.toTypedArray()) else startHandsFree()
     }
 
     private fun startHandsFree() {
@@ -154,12 +158,6 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) {
             status.text = "Could not start microphone service: ${e.javaClass.simpleName}"
         }
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 41 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) startHandsFree()
-        else status.text = "Microphone permission is required for hands-free activation"
     }
 
     override fun onDestroy() {
