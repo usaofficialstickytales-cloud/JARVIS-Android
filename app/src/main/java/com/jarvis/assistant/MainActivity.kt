@@ -1,7 +1,7 @@
 package com.jarvis.assistant
 
 import android.Manifest
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -22,7 +22,7 @@ import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var library: BookLibrary
     private lateinit var results: TextView
